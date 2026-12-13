@@ -22,7 +22,11 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: npm run verify
+      - name: Build documentation
+        run: npm run build
+      - name: Validate documentation
+        if: ${{ !contains(github.event.head_commit.message, '[skip tests]') }}
+        run: npm run check
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
         with:

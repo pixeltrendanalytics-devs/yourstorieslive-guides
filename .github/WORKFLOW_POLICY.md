@@ -3,7 +3,13 @@
 Automated checks and builds run on pushes to `main` only. Pull requests,
 feature/release branch pushes and tags do not run checks. Manual workflows,
 where available, allocate runners only for `refs/heads/main`. Tests, coverage
-thresholds and production validation remain enabled on main and available locally.
+thresholds and production validation normally remain enabled on main and available locally.
+
+For an explicitly requested documentation-only publication without tests, a main
+commit containing `[skip tests]` skips the guides validation step while still
+building and publishing GitHub Pages. This is not `[skip ci]`. Ordinary pushes
+and manual main runs retain validation; this exception applies only to this
+repository, not to application or library release checks.
 
 The `main-*.yml` files contain the active workflows. Legacy filenames remain
 as notice-only placeholders with no automatic triggers and main-only manual

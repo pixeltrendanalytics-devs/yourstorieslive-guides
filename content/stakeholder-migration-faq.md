@@ -1,6 +1,6 @@
 # Stakeholder FAQ: migrating PHP to a modern web application
 
-UI integration addendum: 15 November 2026 · Original migration FAQ: 10 October 2026 · Audience: owners, stakeholders and delivery teams
+Reviewed: 13 December 2026 · Original migration FAQ: 10 October 2026 · Audience: owners, stakeholders and delivery teams
 
 These answers explain the current Next.js + NestJS BFF migration and the decisions it leaves open. They separate observed implementation from proposed deployment and future backend replacement. For the supporting detail, open the [architecture guide](application-architecture.md), [feature map](application-features.md) or [Phase 1 presentation](yourstorieslive-phase1-stakeholder-demo.html).
 
@@ -8,7 +8,7 @@ These answers explain the current Next.js + NestJS BFF migration and the decisio
 
 ### 1. What are we actually migrating?
 
-The member and public web interfaces are moving from PHP-rendered screens to Next.js. A NestJS BFF now provides the application API boundary between those screens and the established PHP services. Most legacy business operations still depend on PHP. Full backend/data ownership is a later, separately verified milestone.
+The member and public web interfaces now use Next.js and the shared design system. The December redesign introduces Home, My Life and Preserve something; it is already merged on main. A NestJS BFF now provides the application API boundary between those screens and the established PHP services. Most legacy business operations still depend on PHP. Full backend/data ownership is a later, separately verified milestone.
 
 ### 2. Why change the UI if the owners already know the product?
 
@@ -114,7 +114,7 @@ The answer depends on usage. Stored originals/variants, viewer transfer, request
 
 ### 25. What is still incomplete?
 
-Complete Gifts/Messages scheduling, Concierge booking and billing/upgrade journeys are not established by their visible layouts. There are also partial discovery/access controls, executor-related UI and profile/mobile polish. Most new backend replacement services remain skeletons. The [feature map](application-features.md) explains these boundaries instead of counting every menu entry as a finished feature.
+Complete Gifts/Messages scheduling, Concierge booking and billing/upgrade journeys are not established by their visible layouts. There are also partial discovery/access controls, executor-related UI and profile/mobile polish. Replacement identity and media services still have unimplemented paths. BFF-owned writing prompts and Answer by voice are implemented separately; they do not complete the remaining PHP replacement. The [feature map](application-features.md) explains these boundaries instead of counting every menu entry as a finished feature.
 
 ### 26. What evidence should stakeholders ask for before approving launch?
 
@@ -136,7 +136,7 @@ One bounded domain at a time. Implement the new service behind the BFF contract,
 
 Agree the release acceptance scope; the privacy/access rules for discovery and sharing; the availability and recovery target; the media ownership/transcription plan; a cost budget based on measured usage; and responsibility for PHP contract changes, BFF operations and frontend support. These decisions determine the next implementation increment more usefully than adding unrelated technology.
 
-## Reusable UI library: November update
+## Reusable UI library: December redesign
 
 ### 29. What changes with the shared UI library?
 
@@ -144,15 +144,15 @@ Controls, theme, spacing, typography and reusable page patterns now come from ve
 
 ### 30. Is the library public, and does this complete the rollout?
 
-The library repository and package artifacts remain private and are not published to npm. This public guide site contains approved test-account screenshots and documentation, not library archives or credentials. The application integration and confirmed design-review corrections are merged in main as of 17 November 2026. Publishing the historical comparison is not proof that a later deployment or all designer acceptance checks have passed. Designer/product sign-off, controlled transactional checks and latest Figma variable reconciliation remain explicit acceptance work.
+The library repository and package archives remain private and are not published to public npm. Main uses **UI 2.6.0 / tokens 2.0.0**, with the redesigned shell, Home, My Life, Preserve, timeline and Alerts. This public guides site contains documentation and previously approved historical screenshots, not private packages. The December token reconciliation supersedes the early palette, but specific designer questions remain open. Merged code does not certify the deployed revision or full product acceptance. See the [current design guide](application-design-revamp.md).
 
 ### 31. How do we compare appearance and performance fairly?
 
-The [15 November comparison report](ui-library-verification.html) pairs the same account/content at matched viewport sizes on the existing Vercel application and localhost. It labels candidate-only dark theme views, environmental media failures and untested journeys. Unit tests, public-page browser tests and frozen bundle checks passed. Bundle sizes describe emitted code, not real-user responsiveness; production-like timings and real devices still need measurement.
+Use the same account, content, viewport and selected revisions, then record actual results. The [15 November comparison report](ui-library-verification.html) is **historical evidence of the first integration**, including that date's tests and bundle sizes; it is not a current redesign comparison. No tests or fresh screenshots were run for this documentation refresh. New production-like timings, transactional checks and visual acceptance must be recorded separately. Bundle size alone does not prove improved real-user responsiveness.
 
 ## Basis of these answers
 
-Inspected frontend main `2cc2574` and BFF main `795dd0b` on 10 October 2026. These answers are based on source/configuration and dated project records, not a new live audit or a guarantee about an uninspected production environment. Provider availability, costs and release status should be reviewed when a deployment is approved.
+Current implementation sections were reviewed against application main `4046d496`, UI library main `b06d6fb` and BFF main `2140d70` on 13 December 2026. Earlier AWS deployment options remain conceptual or historical rather than a live infrastructure audit. This source review did not execute tests, call live APIs or verify a deployed application. See [delivery and verification](delivery-and-verification.md) for main-only CI and publishing policy.
 
 - [Application architecture](application-architecture.md)
 - [Features and member workflows](application-features.md)

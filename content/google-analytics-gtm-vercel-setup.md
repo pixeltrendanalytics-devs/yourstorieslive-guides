@@ -1,19 +1,25 @@
 # Google Analytics and GTM setup for Vercel
 
-Recorded: 18 October 2026 · Audience: developers, marketing and application owners
+Recorded setup: 18 October 2026 · Source review: 13 December 2026 · Audience: developers, marketing and application owners
 
 YourStoriesLive has a separate Google Analytics 4 (GA4) property and Google Tag
 Manager (GTM) container for `yourstorieslive.vercel.app`. This guide records the
 resources created, the configuration applied, how the frontend connects to them,
 and how to verify and operate the integration later.
 
-**Current status:** the Google-side setup is complete and GTM version 2 is
-published. The frontend integration is committed and pushed on
-`feature/ga4-base-traffic-sources`, with [frontend PR 8](https://github.com/pixeltrendanalytics-devs/yourstorieslive/pull/8)
-open against `main`. Analytics remains disabled by configuration, and the
-integration has not been deployed as part of this setup. Publishing GTM does not
-install tracking on the website. Live collection and attribution still require
-deployment and browser verification.
+**Current source status:** the integration is present on application main
+`4046d496`, not an open feature-branch candidate. It remains consent-gated and
+requires the explicit enable flag, valid IDs/script URL and an allowed hostname.
+This review did not inspect current Vercel variables, the Google consoles or
+live collection, and ran no tests. The inventory and published GTM version below
+are the **18 October setup record**, not a new confirmation of remote state.
+Publishing GTM alone does not install tracking on the website.
+
+**Redesign implications:** current allowlisted paths include `/home` and
+`/preserve` instead of the old Dashboard entry. The allowlist is exact: Preserve
+subroutes and `/profile/your-photos` are not present in the inspected source and
+must not be assumed to generate page views. The old app kitchen sink was removed;
+use library Storybook for component review. See [current application design](application-design-revamp.md).
 
 The existing production Analytics property and production tags were not changed.
 Do not reuse this guide as authorization to change them.
@@ -372,8 +378,9 @@ Paths below are relative to the frontend repository, not this guides repository:
 | `__tests__/lib/analytics.test.ts` | Runtime, configuration and page-context tests |
 | `__tests__/components/analytics.test.tsx` | Loader and consent component tests |
 
-The consent UI has an inert development preview at
-`/kitchen-sink#analytics-consent`. It does not grant consent or load tracking.
+The old `/kitchen-sink#analytics-consent` preview is removed. Shared presentation
+is reviewed in library Storybook; live consent and sanitized delivery require
+separate browser acceptance against a configured environment.
 
 ## Consent and page view lifecycle
 
@@ -482,7 +489,10 @@ reports. Search Console linking is separate future work requiring verified site
 ownership and access; GA installation alone does not expose search queries or
 prove SEO performance.
 
-## Deployment acceptance checklist
+## Recorded setup and deployment acceptance checklist
+
+Completed boxes below record the October setup only. They were not rerun for
+this source review; unchecked runtime items remain unverified here.
 
 Use an authorized test browser session and the Vercel property. Do not enable
 debug mode for every visitor or send fabricated production conversions.
@@ -495,7 +505,7 @@ debug mode for every visitor or send fabricated production conversions.
 - [x] Consent Initialization and the exact update trigger verified in published version 2.
 - [x] Measurement tags require analytics consent and page-view firing is host restricted.
 - [x] Container publication validation and four local consent-controller scenarios passed.
-- [ ] Review and deploy the local frontend integration; configure the correct Vercel environment.
+- [ ] Confirm the deployed main revision and current Vercel analytics configuration; source integration is already on main.
 - [ ] Align the privacy policy with the consent interface and actual collection.
 - [ ] Fresh storage, before choice: no GTM or GA measurement requests.
 - [ ] Reject: no GTM or GA measurement requests.

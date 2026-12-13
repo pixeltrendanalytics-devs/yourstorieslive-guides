@@ -1,150 +1,74 @@
-# Application features and member workflows
+# Features and member workflows
 
-Frontend presentation reviewed: 17 November 2026 · Original workflow inventory: 10 October 2026 · Audience: product owners, stakeholders and demo participants
+Reviewed: 13 December 2026 against application main `4046d4964fff4badddc3ad23c7ccd22ed30afd21` and UI 2.6.0. Status means source implementation, not a fresh end-to-end or deployment certification. No tests were run for this refresh.
 
-YourStoriesLive helps members preserve their life stories, organize memories, connect those memories to people, and invite others to contribute. The modern frontend rebuilds those journeys in Next.js, backed by NestJS routes and existing PHP services.
+## Current navigation
 
-This is a feature map of the inspected code, not a production acceptance certificate. **Implemented** means the UI and corresponding client behavior exist. **Partial** means there are useful implemented paths alongside gaps. **Planned/placeholder** means visible screens or designs do not establish a working service.
+Desktop navigation contains Home, My Life, Timeline, Family tree, Contacts and Gifts & Messages. **Preserve something** is the primary creation action. Phone navigation contains Home, Timeline, Preserve, People and More; other destinations sit under More or within their related screens. Photos and Concierge remain accessible even though they are not separate primary desktop menu items.
 
-## Shared presentation: integration update
+## Home
 
-Application main now includes reviewed code `7e315a3d` with private UI 1.4.7 / tokens 1.3.0 for controls, cards, navigation, dialogs, photo patterns, spacing and typography. A shared provider and header toggle support light/dark themes. Desktop media previews retain thumbnail navigation; mobile previews retain compact expandable details. The old application kitchen sink has been removed in favor of library Storybook.
+Home (`/home`) replaces the old Dashboard presentation. It combines a personalized hero and memory carousel with My Life tiles, Start here for a new account or Pick up for an existing one, Recent activity, Shared with me and the Concierge launcher. Counts and content depend on actual member/API state; a loading state is not a confirmed zero.
 
-The review-fixes branch was promoted to main on 17 November 2026. Deployment verification and designer acceptance remain separate. The 15 November visual report remains historical.
+## My Life and profile
 
-This is a presentation migration: permissions, API contracts, upload caps and domain workflows are preserved. Dated read-only comparisons and automated checks are in the [verification report](ui-library-verification.html). See the [integration guide](ui-library-integration-guide.md) for package ownership, performance controls and remaining designer/transactional acceptance. The workflow statuses below preserve their original scope; this review does not newly certify every backend feature.
+My Life combines the member's profile header, In my own words and five linked sections: About me, Advice, Reflections, Photos and My stories. About me opens first. Tabs remain available and scroll sideways on phones, superseding the earlier phone section dropdown. About me uses the latest stage colours and its existing guided-answer/filter behaviour.
 
-## The main member journeys
+Editing profile details, social links and visibility still follows supported backend fields and permissions. A visually complete profile frame does not establish that every proposed social platform has a save contract.
 
-| Member goal | Where it happens | Connected information |
-| --- | --- | --- |
-| Tell a story | New Story, timeline and story page | Text, media, date, location, audience and contributors |
-| Build a life record | Profile: Your Life, Moments, Education, Advice and Reflections | Life-stage answers, meaningful dates and personal perspectives |
-| Preserve photographs | Photos/media library | Captions, people, dates, places, stories and sharing requests |
-| Connect memories to people | Contacts and ancestry | Relationships, photos, comments and family-tree context |
-| Contribute to another person's memory | Invitation/access links and collaboration screens | The correct story, contribution and permission context |
+## Preserve something
 
-## Account access and getting started
+The chooser offers Story, Advice, Reflection, Photos, About me and an important-date route. Each route reuses its supported domain save contract rather than pretending every item is the same kind of story.
 
-**Status: implemented paths; provider and environment verification still required.**
+Story, Advice and About me forms preserve their media, validation and audience behaviour. A reflection requires a person, offers Add someone new and follows the existing sharing settings. Important dates use title/date fields. Home links can open a selected form directly with `?from=home` and return Close to Home.
 
-The code includes registration, password sign-in, social authentication, password recovery and OTP/two-factor interactions. Successful login initializes a session and loads the member's details. The frontend supports token refresh so an expired short-lived access token can be renewed where the refresh session remains valid.
+**Answer by voice** is field-level assistance: the browser records a short answer; the BFF transcribes it and interprets a value for review. It does not itself save the completed form. Provider configuration, rate limits and form/field contracts still apply.
 
-Onboarding/profile-completion screens collect missing details and guide the member toward a usable profile. The current route gate checks first name, last name, email and phone; a completeness flag alone is not the source of that decision. Public pages, member navigation and access-link navigation have different roles so an invitation recipient is not simply treated as a fully signed-in account owner.
+See the [Preserve FRD comparison](preserve-something-frd-comparison.md) for explicit gaps, including recorder-duration wording, formats and capabilities that need backend or design decisions. The current 10-minute Preserve recording cap must not be advertised as a completed FRD change.
 
-Welcome slides introduce the application. Their browser-level behavior should not be described as a durable account-wide walkthrough history service.
+## Timeline and story viewing
 
-## Dashboard
+The timeline uses the library's content patterns, opening-book header, life-stage navigation, content cards and detail panels. Full-width presentation is the default; the layout toggle is hidden. Media strips open the selected photo, video or recording, rather than always opening the first photo.
 
-**Status: implemented dashboard with some dependent content still limited.**
+Birth, marriage, death, education, important events, historical events and life stages have differentiated tinted markers, matching dots and line icons. Network events also include divorce, end of marriage and burial with documented fallback mappings. The exact final Figma variants/colours remain a design follow-up.
 
-The dashboard provides shortcuts to the timeline, photos, profile and related areas. Its greeting depends on time, and counters/profile guidance are populated from member data rather than treated as permanently fixed values. Loading states help distinguish data that is still arriving from a confirmed zero count.
+Contribution actions depend on the viewer's contribution and copy-permission state. The flow can offer Comment now, revision, a request to add a story to the viewer's timeline, or no action as appropriate. A request, owner approval and an actual copied story are different stages.
 
-Contribution and profile prompts connect to their related screens. A visually complete dashboard does not establish completed Gifts/Messages or Concierge services; those areas need their own backend workflows.
+## Photos and social imports
 
-## Stories and timeline
+The library supports media selection, a floating bulk-action bar, month selection, clear selection, filters/sorting, upload and social import. Desktop previews include thumbnail navigation; mobile previews expose compact details rather than permanently occupying the screen with all fields.
 
-**Status: implemented core story journeys.**
+Bulk actions distinguish attaching photos to a contact from sharing them with another account. Received shares belong in the receiver's inbox and support approval/denial. Backend-provided sender names are display data; IDs should not be guessed into names.
 
-- Create and edit stories with rich text, photos, audio or video.
-- Upload existing recordings or record supported audio/video in the browser, subject to permissions and browser capabilities.
-- Enter a story date and location, with UI validation before submission.
-- Browse chronological content, use search/filter/sort controls and jump between life-stage sections.
-- Open an individual story, manage its audience and use supported edit/delete actions.
-- Invite contributions and use timeline-copy/request decisions where the backend permits them.
+Deletion can affect linked stories or contacts, so impact confirmation must precede removal. Successful feedback alone is not persistence evidence. Original-media availability can depend on configured origins and signed/temporary delivery, independently of card layout.
 
-The timeline connects stories to important moments and education entries; those are distinct content types. A story's media should remain linked to the right parent item when it is edited, shared or deleted.
+## Contacts and member pages
 
-Recordings have size feedback and a guard that stops near the hard limit while retaining the result. Upload, processing and transcription are distinct stages. A transcript is an editable convenience, not proof that a recording was stored or that a story was saved. The legacy transcription route exists; the AWS media POC has a separate limitation described in its record.
+Contacts provide search, sorting/filtering, detail views, editing and photo association/import. The contact-photo limit remains **10**, including existing photos plus pending additions. Member pages expose allowed stories, chapters, photos and reflections; deletion/moderation actions depend on authorship and permissions.
 
-## Photos and media library
+Responsive contact and photo viewers keep domain behaviour in application adapters. A reusable library component does not fetch the member's data or decide visibility.
 
-**Status: implemented core library and collaboration paths.**
+## Family tree
 
-The library groups media by month and provides search, sorting and filters. Members can select individual items or a month group, clear selection and act through the selection bar. A viewer provides a larger preview and the relevant caption/details, with a more compact mobile presentation.
+The family-tree page is `/ancestry`. Responsive views include a mobile circle/legend presentation and numbered partners and children. The application owns family relationships, data access and visualization geometry; library components/tokens own reusable presentation. Invitation/sharing acceptance is a separate backend workflow.
 
-Supported workflows include local upload; Facebook, Instagram and Pinterest imports; details for who/when/where/caption; story/contact relationships; adding selected photos to contacts; and sharing photos with another account through a contact. Recipients have an inbox with approve/deny actions. Requests and moderation depend on the recipient identity and the PHP response contract.
+## Alerts, Gifts & Messages and Concierge
 
-Deleting linked media has a confirmation path that explains its story/contact impact. A successful deletion must be verified against durable backend state, not only the disappearance of a thumbnail from the current browser view.
+The header bell opens the library Alerts panel introduced in UI 2.5.0; `/notifications` remains a full page. Navigation targets and mark-read behaviour are application-owned.
 
-Image optimization, file validation and provider authorization are different concerns. Consult the dated [upload-limit reference](media-upload-limits.html) for the recorded limits rather than treating all media as having one universal cap.
+Gifts & Messages and Concierge have visible entry points and some implemented UI/flows. This guide does not certify scheduled delivery, executor decisions, appointment fulfilment or subscription entitlements simply because their screens or launcher exist.
 
-## Contacts
+## Accounts, themes and language
 
-**Status: implemented core contact workflows.**
+Sign-in, sign-up, password recovery and configured social login continue through the BFF. Account/profile completion can gate access to member features. The redesigned authentication frame includes a compact footer and current success wording. Light/dark selection uses the shared theme provider; nine UI locales remain configured.
 
-Members can search/filter/sort contacts, add or edit a contact and open its details. The detail area connects relationship information to photos, commented stories and other available sections. Mobile navigation should present selected details without forcing the member through a long list first.
+## A source-based demonstration sequence
 
-Contact photo controls include upload and supported social imports, a compact gallery, photo preview and deletion. Some flows create a contact without leaving the story/media action. These quick-create paths still need valid identity/contact details.
+1. Open Home and explain real counts versus loading placeholders.
+2. Open About me in My Life, then change a section and compare phone navigation.
+3. Enter Preserve and show a representative form and Answer by voice entry point.
+4. Open the timeline and distinguish a content card, an event marker and its detail panel.
+5. Open Photos/Contacts and explain association versus receiver approval.
+6. Open Family tree and Alerts, then describe remaining backend/design acceptance boundaries.
 
-The contact-photo cap is **10 photos per contact**. Existing photos plus pending additions must fit within that cap, including when multiple contacts receive the same selection. Sharing a photo to another account is a delivery/approval workflow; adding it to a contact is an association workflow. They need different recipient and authorization rules even if both start with a contact picker.
-
-## Ancestry
-
-**Status: core tree interaction implemented; some backend-capable operations still lack complete UI.**
-
-The family tree provides an interactive desktop view and a focused mobile view. Supported operations include reading the tree and adding, editing or removing relatives through the relevant forms. Read-only viewing of another member's ancestry depends on authorization.
-
-Placing an existing contact in the tree and sharing the tree are separate operations whose UI readiness needs explicit verification. Their presence in an API inventory should not be counted as complete member-facing journeys.
-
-## Profile: five connected areas
-
-| Area | What members can do | What needs careful handling |
-| --- | --- | --- |
-| Your Life | Answer guided questions across life stages; use supported suggestions, skips and carry-forward behavior | Long answers, media previews, mobile dialogs and editing/deletion feedback |
-| Important Moments | Record meaningful dates and descriptions, with an optional photo | Required fields, accurate date values and confirmation/loading during deletion |
-| Education | Add education entries using the supported education list, name and year fields | Field-specific validation and delete confirmation |
-| Your Advice | Save advice in supported written/recorded forms and categories | Recording/upload limits and transcript availability |
-| Your Reflections | Write reflections about a contact/person, browse written/received entries and use visibility controls | Who may view or change an entry and whether media links remain correct |
-
-**Status: implemented profile areas, with ongoing polish and backend-dependent edge cases.** Profile progress helps members identify missing information. Progress is a computed indicator, not proof that every profile subsection contains a complete life history.
-
-## Discovery, notifications and settings
-
-**Status: implemented paths with some partial controls.**
-
-Header discovery searches members and opens the member page or supported contact/connect actions. Member pages assemble available content across profile/timeline/media-related views. Content availability and permissions determine what a visitor may see; having a tab does not grant access.
-
-Some discovery actions such as “Ask to view” still need a completed product/API flow. Search coverage on phones and the personal fields shown in results also need product review. Do not promise access to another account merely because a search result is visible.
-
-Notifications include an inbox, detail and supported read/hide actions. Settings cover personal details, password, privacy/access defaults and two-factor configuration. Connected-account management and appointing an executor are not complete member journeys merely because a section is visible.
-
-## Public site and language support
-
-**Status: implemented public routes; editorial coverage varies.**
-
-The public surface includes the home page, product/features pages, how-it-works content, pricing information, About, FAQ, contact/support, resources and legal pages. The code includes search-engine metadata, sitemap and robots behavior for public discovery and separation from private member content.
-
-Nine UI locales are configured. Some editorial/landing content remains English-only, while runtime translation of backend-authored text has a fallback. Language selection, full editorial translation and guaranteed machine translation are three different capabilities.
-
-## Areas that remain planned or partial
-
-| Area | Honest current description |
-| --- | --- |
-| Gifts & Messages | Layouts and some incidental counts/reads exist; complete creation, scheduling, recipient and delivery workflows are not established. |
-| Concierge | The page presents an appointment concept; a complete booking/payment service is not established. |
-| Billing/upgrades | Pricing pages exist; a finished checkout/upgrade/subscription journey is not established. |
-| Executor/legacy planning UI | Some BFF operations exist; appointing an executor is not a complete frontend workflow. |
-| Native backend replacement | Many new-path services are skeletons while PHP adapters serve the established operations. |
-| Independent AWS media | A separate POC implementation and deployment record exist; historical-data migration and production acceptance remain separate work. |
-
-## A useful stakeholder demo sequence
-
-1. Sign in and show the profile-completion prompts and dashboard.
-2. Create a story, including its date/location and a small media item.
-3. Find it on the timeline, open it and inspect its media details.
-4. Open a contact and demonstrate linked photos and the 10-photo validation.
-5. Use a controlled second account to demonstrate sharing, approval/denial and permissions.
-6. Open ancestry and the five profile areas.
-7. Finish with remaining gaps and the decisions needed for the next increment.
-
-Use approved demo data and controlled accounts. Successful automated checks and a screen demonstration are complementary evidence; neither alone proves production readiness for every provider, permission or large upload.
-
-## Evidence and related reading
-
-This map was checked against frontend main `2cc2574` and BFF main `795dd0b` on 10 October 2026. Evidence includes routes, feature components, typed service clients, navigation/configuration and BFF modules. It does not claim a new live test of all the journeys above. The [Phase 1 briefing](yourstorieslive-phase1-stakeholder-demo.html) is a dated delivery presentation; this guide distinguishes feature presence from launch acceptance.
-
-- [Application architecture](application-architecture.md)
-- [Stakeholder migration FAQ](stakeholder-migration-faq.md)
-- [Media upload limits](media-upload-limits.html)
-- [AWS POC record](yourstorieslive-aws-media-poc-record.html)
+This is a demonstration outline, not a claim that those steps were executed during this documentation update. See [architecture](application-architecture.md), [design revamp](application-design-revamp.md) and [delivery policy](delivery-and-verification.md).

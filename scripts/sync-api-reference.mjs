@@ -36,6 +36,8 @@ const groups = {
   'legacy-planning': ['Executors & responsibilities', 'Legacy-planning appointments and responsibility workflows; sensitive actions require their own checks.'],
   'access-links': ['Invitation & access links', 'Resolve a story, collaboration or timeline-request link before opening its related screen.'],
   support: ['Contact support', 'Submit a message from the public contact-us form.'],
+  'ai-prompts': ['Writing prompts', 'Authenticated suggestions for Preserve forms; configuration and rate limits apply.'],
+  'voice-forms': ['Answer by voice', 'Transcribe one short spoken answer and interpret one form field; these calls do not save the completed form.'],
   reference: ['FAQ reference', 'Read the FAQ catalogue used by the public application.'],
 };
 
@@ -134,13 +136,18 @@ for (const source of program.getSourceFiles()) {
       const info = literal(annotations.find(item => item.name === 'ApiOperation')?.args[0]) || {};
       const parameters = [];
       for (const parameter of method.parameters) {
-        const input = decorators(parameter).find(item => ['Query', 'Param', 'Body', 'Headers'].includes(item.name));
+        const input = decorators(parameter).find(item => ['Query', 'Param', 'Body', 'Headers', 'UploadedFile'].includes(item.name));
         if (!input || !parameter.type) continue;
+        const multipart = annotations.some(item => item.name === 'ApiConsumes' && item.args.some(arg => literal(arg) === 'multipart/form-data'));
+        if (input.name === 'UploadedFile') {
+          parameters.push({ location: 'Multipart file', fields: [{ name: parameter.name.getText(), type: 'binary file', required: true, description: 'The audio part of the multipart request. See the endpoint description and media guide for format and size limits.', constraints: [], fields: [] }] });
+          continue;
+        }
         const named = literal(input.args[0]);
         const type = checker.getTypeAtLocation(parameter);
         const shape = named ? [{ name: named, type: parameter.type.getText(), required: !parameter.questionToken && !parameter.type.getText().includes('undefined'), description: '', constraints: [], fields: [] }] : fields(type);
         if (!shape.length && !named) unresolved.push(`${method.name.getText()}: ${parameter.type.getText()}`);
-        parameters.push({ location: { Query: 'Query', Param: 'Path', Body: 'JSON body', Headers: 'Header' }[input.name], fields: shape });
+        parameters.push({ location: { Query: 'Query', Param: 'Path', Body: multipart ? 'Multipart form fields' : 'JSON body', Headers: 'Header' }[input.name], fields: shape });
       }
       const output = unwrap(method.type);
       const responseType = output?.getText() || 'void';

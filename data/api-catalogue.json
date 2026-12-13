@@ -1,7 +1,7 @@
 {
-  "reviewed": "26 October 2026",
+  "reviewed": "13 December 2026",
   "sourceRepository": "pixeltrendanalytics-devs/yourstorieslive-api",
-  "sourceRevision": "00d213956afc00d99cac05c328a649a323fcc024",
+  "sourceRevision": "2140d704242686e5c208310048722792f4538b0a",
   "sourceScope": "Application controllers under src/modules, with their imported DTOs and response models. Development diagnostics and the separate AWS POC are excluded.",
   "groups": [
     {
@@ -90,7 +90,107 @@
                   "name": "password",
                   "type": "string",
                   "required": true,
-                  "description": "Not length-validated beyond a sane ceiling on sign-in: rejecting a short password here would tell an attacker the policy without them having to guess, and the check belongs at registration anyway.",
+                  "description": "",
+                  "constraints": [],
+                  "fields": []
+                },
+                {
+                  "name": "firstName",
+                  "type": "string",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "IsNotEmpty",
+                    "MaxLength: 100"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "middleName",
+                  "type": "string",
+                  "required": false,
+                  "description": "",
+                  "constraints": [
+                    "MaxLength: 100"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "lastName",
+                  "type": "string",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "IsNotEmpty",
+                    "MaxLength: 100"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "dateOfBirth",
+                  "type": "string",
+                  "required": true,
+                  "description": "`YYYY-MM-DD`. The account holder must be 18 or older (FR-ACC-C20).",
+                  "constraints": [
+                    "IsISO8601"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "phoneNumber",
+                  "type": "string",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "MaxLength: 32"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "photoUrl",
+                  "type": "string",
+                  "required": false,
+                  "description": "Rendered as an image source, so validated as an http(s) URL.",
+                  "constraints": [
+                    "MaxLength: 2048"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "gender",
+                  "type": "string",
+                  "required": false,
+                  "description": "",
+                  "constraints": [
+                    "MaxLength: 50"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "raceId",
+                  "type": "string",
+                  "required": false,
+                  "description": "A race reference id, as the profile endpoints use. Opaque, so a string.",
+                  "constraints": [
+                    "MaxLength: 20"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "ethnicityId",
+                  "type": "string",
+                  "required": false,
+                  "description": "Reference id, as `raceId`.",
+                  "constraints": [
+                    "MaxLength: 20"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "acceptedTerms",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "The Terms box is required to sign up (FR-ACC-C3, C11), as on the social path (`SocialSignUpDto.acceptedTerms`). Checked here and not forwarded: legacy's `signup_profile_confirm` has no field for it yet, so recording the acceptance waits on a legacy change.",
                   "constraints": [],
                   "fields": []
                 }
@@ -148,12 +248,12 @@
         {
           "group": "identity",
           "method": "POST",
-          "path": "/api/v1/auth/social/validate",
+          "path": "/api/v1/auth/social/sign-up",
           "aliases": [],
-          "title": "Sign in with a provider-verified social profile",
-          "description": "Idempotent by e-mail: the first call creates the account, later calls sign the same account in. Carries no password.",
+          "title": "Finish a first social sign-in by creating the account",
+          "description": "Takes the ticket the OAuth callback issued for a new member, plus phone, date of birth (18 or older) and Terms acceptance. Creates the account and signs it in.",
           "auth": "Public entry point",
-          "status": 200,
+          "status": 201,
           "responseKind": "JSON envelope",
           "responseType": "AuthTokenModel",
           "paginated": false,
@@ -212,53 +312,20 @@
               "location": "JSON body",
               "fields": [
                 {
-                  "name": "email",
+                  "name": "ticket",
                   "type": "string",
                   "required": true,
-                  "description": "",
-                  "constraints": [
-                    "IsEmail",
-                    "IsNotEmpty",
-                    "MaxLength: 320"
-                  ],
-                  "fields": []
-                },
-                {
-                  "name": "firstName",
-                  "type": "string",
-                  "required": true,
-                  "description": "",
+                  "description": "Ticket from the OAuth callback",
                   "constraints": [
                     "IsNotEmpty",
-                    "MaxLength: 100"
-                  ],
-                  "fields": []
-                },
-                {
-                  "name": "lastName",
-                  "type": "string",
-                  "required": true,
-                  "description": "",
-                  "constraints": [
-                    "IsNotEmpty",
-                    "MaxLength: 100"
-                  ],
-                  "fields": []
-                },
-                {
-                  "name": "name",
-                  "type": "string",
-                  "required": false,
-                  "description": "",
-                  "constraints": [
-                    "MaxLength: 200"
+                    "MaxLength: 4096"
                   ],
                   "fields": []
                 },
                 {
                   "name": "phoneNumber",
                   "type": "string",
-                  "required": false,
+                  "required": true,
                   "description": "",
                   "constraints": [
                     "MaxLength: 32"
@@ -266,33 +333,21 @@
                   "fields": []
                 },
                 {
-                  "name": "gender",
+                  "name": "dateOfBirth",
                   "type": "string",
-                  "required": false,
-                  "description": "",
+                  "required": true,
+                  "description": "`YYYY-MM-DD`. No account for anyone under 18 (FR-ACC-C20).",
                   "constraints": [
-                    "MaxLength: 50"
+                    "IsISO8601"
                   ],
                   "fields": []
                 },
                 {
-                  "name": "birthday",
-                  "type": "string",
-                  "required": false,
-                  "description": "",
-                  "constraints": [
-                    "MaxLength: 10"
-                  ],
-                  "fields": []
-                },
-                {
-                  "name": "photoUrl",
-                  "type": "string",
-                  "required": false,
-                  "description": "Validated as a URL, not merely as a string: it is rendered as an image source, so a `javascript:` value would be a stored-XSS vector. Empty string is transformed to undefined so optional empty submissions are accepted.",
-                  "constraints": [
-                    "MaxLength: 2048"
-                  ],
+                  "name": "acceptedTerms",
+                  "type": "boolean",
+                  "required": true,
+                  "description": "The Terms box is required to finish (FR-ACC-C6, C11).",
+                  "constraints": [],
                   "fields": []
                 }
               ]
@@ -1008,6 +1063,88 @@
               "type": "string",
               "required": false,
               "description": "The legacy `user_profile` row's id, stringified -- including `\"0\"`, which means no row exists yet. A caller uses this to decide whether completing the profile must go through the create step (`POST /me/profile`) first, or can go straight to the edit step (`PATCH /me/profile`). Passed through rather than interpreted, same as `isProfileComplete` above: `\"0\"` is a real value, not an absent one, so it is never dropped by a falsy check.",
+              "constraints": [],
+              "fields": []
+            }
+          ],
+          "parameters": [],
+          "binary": false,
+          "callback": false
+        },
+        {
+          "group": "identity",
+          "method": "GET",
+          "path": "/api/v1/me/content-counts",
+          "aliases": [],
+          "title": "How much the signed-in member has created",
+          "description": "Stories, gifts, messages, advice, contacts and reflections. A member with no stories, gifts, messages or advice is shown the first-steps welcome after sign-in.",
+          "auth": "Member session",
+          "status": 200,
+          "responseKind": "JSON envelope",
+          "responseType": "ContentCountsModel",
+          "paginated": false,
+          "responseFields": [
+            {
+              "name": "stories",
+              "type": "number",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "gifts",
+              "type": "number",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "messages",
+              "type": "number",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "advice",
+              "type": "number",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "contacts",
+              "type": "number",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "reflectionsForUser",
+              "type": "number",
+              "required": true,
+              "description": "Reflections other people wrote for this member.",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "reflectionsFromUser",
+              "type": "number",
+              "required": true,
+              "description": "Reflections this member wrote for others.",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "photos",
+              "type": "number",
+              "required": true,
+              "description": "Photos in this member's gallery (legacy `photo_gallery`).",
               "constraints": [],
               "fields": []
             }
@@ -2203,6 +2340,73 @@
                   "description": "Restrict to one relationship label.",
                   "constraints": [
                     "MaxLength: 50"
+                  ],
+                  "fields": []
+                }
+              ]
+            }
+          ],
+          "binary": false,
+          "callback": false
+        },
+        {
+          "group": "contacts",
+          "method": "GET",
+          "path": "/api/v1/dashboard/connections",
+          "aliases": [],
+          "title": "Members who keep the caller as a contact",
+          "description": "`type` defaults to `approved`. An account nobody has added yet gets an empty list.",
+          "auth": "Member session",
+          "status": 200,
+          "responseKind": "JSON envelope",
+          "responseType": "ConnectionModel[]",
+          "paginated": false,
+          "responseFields": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": "Their record of the caller (`network_id`), as an opaque string.",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "relationship",
+              "type": "string",
+              "required": false,
+              "description": "How they describe the caller (`Friend`, `Other`, …).",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "person",
+              "type": "ConnectionPersonModel",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "connectedOn",
+              "type": "string",
+              "required": false,
+              "description": "ISO `YYYY-MM-DD` the connection was made, when known.",
+              "constraints": [],
+              "fields": []
+            }
+          ],
+          "parameters": [
+            {
+              "location": "Query",
+              "fields": [
+                {
+                  "name": "type",
+                  "type": "ConnectionType",
+                  "required": false,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: approved, waiting, requested",
+                    "Default: \"approved\""
                   ],
                   "fields": []
                 }
@@ -5538,6 +5742,14 @@
               "type": "string",
               "required": true,
               "description": "What kind of record this row came from (`entity` today).",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "entryType",
+              "type": "string",
+              "required": false,
+              "description": "The legacy row's own `type`, passed through unchanged: which marker a client draws. For `kind: \"network_data\"` it is the event (\"date of birth\", \"date of death\", \"date of marriage\", \"date of divorce\", \"date of marriage end\", \"date of burial\"); for `kind: \"milestone\"` it is `important_dates`. Absent when legacy sends none (a story).",
               "constraints": [],
               "fields": []
             },
@@ -12054,6 +12266,17 @@
                     "MaxLength: 255"
                   ],
                   "fields": []
+                },
+                {
+                  "name": "engine",
+                  "type": "SuggestionEngine",
+                  "required": false,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: legacy, ai",
+                    "Default: \"legacy\""
+                  ],
+                  "fields": []
                 }
               ]
             }
@@ -12899,6 +13122,105 @@
                   "description": "The signed-in member's own account id. Same string reasoning as `recipientUserId`.",
                   "constraints": [
                     "MaxLength: 20"
+                  ],
+                  "fields": []
+                }
+              ]
+            }
+          ],
+          "binary": false,
+          "callback": false
+        },
+        {
+          "group": "reflections",
+          "method": "PATCH",
+          "path": "/api/v1/reflections/:reflectionId",
+          "aliases": [],
+          "title": "Change a reflection the member wrote",
+          "description": "Its words (or recording), its date and who it is about. Nobody is emailed. Send the current visibility flags back, or they reset to shown.",
+          "auth": "Member session",
+          "status": 200,
+          "responseKind": "JSON envelope",
+          "responseType": "ReflectionSavedModel",
+          "paginated": false,
+          "responseFields": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            }
+          ],
+          "parameters": [
+            {
+              "location": "Path",
+              "fields": [
+                {
+                  "name": "reflectionId",
+                  "type": "string",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "IsNotEmpty",
+                    "MaxLength: 20"
+                  ],
+                  "fields": []
+                }
+              ]
+            },
+            {
+              "location": "JSON body",
+              "fields": [
+                {
+                  "name": "networkId",
+                  "type": "number",
+                  "required": true,
+                  "description": "Who it is about. The same contact, or another one.",
+                  "constraints": [
+                    "IsInt"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "description",
+                  "type": "string",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "IsNotEmpty",
+                    "MaxLength: 5000"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "date",
+                  "type": "string",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "IsISO8601"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "visibleOnNetworkProfile",
+                  "type": "boolean",
+                  "required": false,
+                  "description": "Whether it shows on the subject’s profile; as it is now.",
+                  "constraints": [
+                    "IsBoolean"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "visibleOnCreatorProfile",
+                  "type": "boolean",
+                  "required": false,
+                  "description": "Whether it shows on the author’s profile; as it is now.",
+                  "constraints": [
+                    "IsBoolean"
                   ],
                   "fields": []
                 }
@@ -14507,6 +14829,493 @@
                   "constraints": [
                     "IsNotEmpty",
                     "MaxLength: 1000"
+                  ],
+                  "fields": []
+                }
+              ]
+            }
+          ],
+          "binary": false,
+          "callback": false
+        }
+      ]
+    },
+    {
+      "id": "ai-prompts",
+      "title": "Writing prompts",
+      "description": "Authenticated suggestions for Preserve forms; configuration and rate limits apply.",
+      "operations": [
+        {
+          "group": "ai-prompts",
+          "method": "POST",
+          "path": "/api/v1/prompts/writing-prompts",
+          "aliases": [],
+          "title": "Suggest one writing prompt",
+          "description": "Generates one short, open question in the requested locale. Not saved. Answers 503 AI_PROMPT_UNAVAILABLE when no key is configured or the provider fails or times out; the app then shows a fixed prompt. Rate limited per member (429 RATE_LIMIT_EXCEEDED with Retry-After).",
+          "auth": "Member session",
+          "status": 200,
+          "responseKind": "JSON envelope",
+          "responseType": "WritingPromptModel",
+          "paginated": false,
+          "responseFields": [
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            }
+          ],
+          "parameters": [
+            {
+              "location": "JSON body",
+              "fields": [
+                {
+                  "name": "kind",
+                  "type": "WritingPromptKind",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: story, advice, reflection, photos"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "locale",
+                  "type": "WritingPromptLocale",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: en, hi, ta, ko, zh, fr, es, de, ja"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "context",
+                  "type": "WritingPromptContextDto",
+                  "required": false,
+                  "description": "",
+                  "constraints": [],
+                  "fields": [
+                    {
+                      "name": "title",
+                      "type": "string",
+                      "required": false,
+                      "description": "",
+                      "constraints": [
+                        "MaxLength: 200"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "topic",
+                      "type": "string",
+                      "required": false,
+                      "description": "Advice category id",
+                      "constraints": [
+                        "MaxLength: 64"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "personFirstName",
+                      "type": "string",
+                      "required": false,
+                      "description": "Reflection only; ignored for every other kind",
+                      "constraints": [
+                        "MaxLength: 60"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "lifeStage",
+                      "type": "string",
+                      "required": false,
+                      "description": "",
+                      "constraints": [
+                        "MaxLength: 40"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "year",
+                      "type": "number",
+                      "required": false,
+                      "description": "",
+                      "constraints": [
+                        "IsInt",
+                        "Min: 1800",
+                        "Max: 2100"
+                      ],
+                      "fields": []
+                    }
+                  ]
+                },
+                {
+                  "name": "exclude",
+                  "type": "string[]",
+                  "required": false,
+                  "description": "Prompts already shown on this card, for \"Try another\"",
+                  "constraints": [
+                    "ArrayMaxSize: 30",
+                    "MaxLength per item: 300"
+                  ],
+                  "fields": []
+                }
+              ]
+            }
+          ],
+          "binary": false,
+          "callback": false
+        }
+      ]
+    },
+    {
+      "id": "voice-forms",
+      "title": "Answer by voice",
+      "description": "Transcribe one short spoken answer and interpret one form field; these calls do not save the completed form.",
+      "operations": [
+        {
+          "group": "voice-forms",
+          "method": "POST",
+          "path": "/api/v1/voice-forms/transcriptions",
+          "aliases": [],
+          "title": "Transcribe one spoken answer",
+          "description": "Transcribes the recording with the language detected automatically, hinted by the field. Not saved. 422 VOICE_FORM_AUDIO_INVALID for a missing, oversized or unsupported recording; 503 VOICE_FORM_UNAVAILABLE when no key is configured or the provider fails or times out. Rate limited per member (429 RATE_LIMIT_EXCEEDED with Retry-After).",
+          "auth": "Member session",
+          "status": 200,
+          "responseKind": "JSON envelope",
+          "responseType": "VoiceFormTranscriptionModel",
+          "paginated": false,
+          "responseFields": [
+            {
+              "name": "text",
+              "type": "string",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            }
+          ],
+          "parameters": [
+            {
+              "location": "Multipart file",
+              "fields": [
+                {
+                  "name": "audio",
+                  "type": "binary file",
+                  "required": true,
+                  "description": "The audio part of the multipart request. See the endpoint description and media guide for format and size limits.",
+                  "constraints": [],
+                  "fields": []
+                }
+              ]
+            },
+            {
+              "location": "Multipart form fields",
+              "fields": [
+                {
+                  "name": "formId",
+                  "type": "VoiceFormId",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: story, advice, reflection, importantDate, aboutMe"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "fieldId",
+                  "type": "string",
+                  "required": true,
+                  "description": "A field of the form; for aboutMe, any server schema field name matching ^[A-Za-z0-9_-]{1,64}$ (no field description is sent here)",
+                  "constraints": [
+                    "MaxLength: 64"
+                  ],
+                  "fields": []
+                }
+              ]
+            }
+          ],
+          "binary": false,
+          "callback": false
+        },
+        {
+          "group": "voice-forms",
+          "method": "POST",
+          "path": "/api/v1/voice-forms/answers",
+          "aliases": [],
+          "title": "Interpret one answer for one field",
+          "description": "Interprets what the member said for the one field asked, and optionally writes the next question. Not saved. For aboutMe the field is described in the request (field: { type, label, required }, optional context) and previousAnswers, lifeStages, options and nextFieldId are refused with 422 VALIDATION_ERROR; field and context are refused for every other form. 503 VOICE_FORM_UNAVAILABLE when no key is configured or the provider fails, times out or returns nothing usable. Rate limited per member (429 RATE_LIMIT_EXCEEDED with Retry-After).",
+          "auth": "Member session",
+          "status": 200,
+          "responseKind": "JSON envelope",
+          "responseType": "VoiceFormAnswerModel",
+          "paginated": false,
+          "responseFields": [
+            {
+              "name": "outcome",
+              "type": "VoiceFormOutcome",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "required": false,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "suggestions",
+              "type": "string[]",
+              "required": true,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "reply",
+              "type": "string",
+              "required": false,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            },
+            {
+              "name": "nextQuestion",
+              "type": "string",
+              "required": false,
+              "description": "",
+              "constraints": [],
+              "fields": []
+            }
+          ],
+          "parameters": [
+            {
+              "location": "JSON body",
+              "fields": [
+                {
+                  "name": "formId",
+                  "type": "VoiceFormId",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: story, advice, reflection, importantDate, aboutMe"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "fieldId",
+                  "type": "string",
+                  "required": true,
+                  "description": "A field of the form that the model interprets, e.g. title, when, where, method, body, audience; never one the app matches itself (advice topic, reflection person). For aboutMe, the server schema field name, matching ^[A-Za-z0-9_-]{1,64}$ (e.g. book_name, town, since)",
+                  "constraints": [
+                    "MaxLength: 64"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "locale",
+                  "type": "VoiceFormLocale",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "Allowed: en, hi, ta, ko, zh, fr, es, de, ja"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "answer",
+                  "type": "string",
+                  "required": true,
+                  "description": "What the member said, trimmed: 1-500 characters, or 1-20000 for a long-text field (for aboutMe, when field.type is longText)",
+                  "constraints": [],
+                  "fields": []
+                },
+                {
+                  "name": "attempt",
+                  "type": "number",
+                  "required": true,
+                  "description": "",
+                  "constraints": [
+                    "IsInt",
+                    "Min: 1",
+                    "Max: 3"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "previousAnswers",
+                  "type": "VoiceFormPreviousAnswerDto[]",
+                  "required": false,
+                  "description": "Refused for aboutMe: each of its fields is asked on its own",
+                  "constraints": [
+                    "ArrayMaxSize: 10"
+                  ],
+                  "fields": [
+                    {
+                      "name": "fieldId",
+                      "type": "string",
+                      "required": true,
+                      "description": "",
+                      "constraints": [
+                        "IsNotEmpty",
+                        "MaxLength: 64"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "value",
+                      "type": "string",
+                      "required": true,
+                      "description": "",
+                      "constraints": [
+                        "MaxLength: 500"
+                      ],
+                      "fields": []
+                    }
+                  ]
+                },
+                {
+                  "name": "lifeStages",
+                  "type": "VoiceFormLifeStageDto[]",
+                  "required": false,
+                  "description": "Only used for a date field; refused for aboutMe",
+                  "constraints": [
+                    "ArrayMaxSize: 20"
+                  ],
+                  "fields": [
+                    {
+                      "name": "code",
+                      "type": "string",
+                      "required": true,
+                      "description": "",
+                      "constraints": [
+                        "IsNotEmpty",
+                        "MaxLength: 40"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "fromYear",
+                      "type": "number",
+                      "required": false,
+                      "description": "",
+                      "constraints": [
+                        "IsInt",
+                        "Min: 1800",
+                        "Max: 2100"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "toYear",
+                      "type": "number",
+                      "required": false,
+                      "description": "",
+                      "constraints": [
+                        "IsInt",
+                        "Min: 1800",
+                        "Max: 2100"
+                      ],
+                      "fields": []
+                    }
+                  ]
+                },
+                {
+                  "name": "options",
+                  "type": "VoiceFormOptionDto[]",
+                  "required": false,
+                  "description": "Only for a choice field; each id must be one it allows; refused for aboutMe",
+                  "constraints": [
+                    "ArrayMaxSize: 10"
+                  ],
+                  "fields": [
+                    {
+                      "name": "id",
+                      "type": "string",
+                      "required": true,
+                      "description": "",
+                      "constraints": [],
+                      "fields": []
+                    },
+                    {
+                      "name": "label",
+                      "type": "string",
+                      "required": true,
+                      "description": "",
+                      "constraints": [
+                        "IsNotEmpty",
+                        "MaxLength: 120"
+                      ],
+                      "fields": []
+                    }
+                  ]
+                },
+                {
+                  "name": "nextFieldId",
+                  "type": "string",
+                  "required": false,
+                  "description": "The field asked next; the reply then carries nextQuestion. Refused for aboutMe",
+                  "constraints": [
+                    "MaxLength: 64"
+                  ],
+                  "fields": []
+                },
+                {
+                  "name": "field",
+                  "type": "VoiceFormRuntimeFieldDto",
+                  "required": false,
+                  "description": "Required for aboutMe, whose fields the app describes from its server schema; refused for every other form",
+                  "constraints": [
+                    "Conditional validation; see operation notes"
+                  ],
+                  "fields": [
+                    {
+                      "name": "type",
+                      "type": "VoiceFormRuntimeFieldType",
+                      "required": true,
+                      "description": "",
+                      "constraints": [
+                        "Allowed: text, longText, place, calendarDate"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "label",
+                      "type": "string",
+                      "required": true,
+                      "description": "The field's own label from the server schema, already in the member's language; trimmed",
+                      "constraints": [
+                        "IsNotEmpty",
+                        "MaxLength: 120"
+                      ],
+                      "fields": []
+                    },
+                    {
+                      "name": "required",
+                      "type": "boolean",
+                      "required": true,
+                      "description": "Whether the field is required; a required field is never skipped",
+                      "constraints": [
+                        "IsBoolean"
+                      ],
+                      "fields": []
+                    }
+                  ]
+                },
+                {
+                  "name": "context",
+                  "type": "string",
+                  "required": false,
+                  "description": "aboutMe only: the question title in the member's language, trimmed; refused for every other form",
+                  "constraints": [
+                    "MaxLength: 200"
                   ],
                   "fields": []
                 }

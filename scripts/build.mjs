@@ -107,7 +107,11 @@ for (const guide of catalog) {
     const sidebar = categories.map(category => `<h2>${escape(category)}</h2>${guides.filter(item => item.category === category).map(item => `<a href="../${destination(item.file)}"${item.file === guide.file ? ' aria-current="page"' : ''}>${escape(item.title)}</a>`).join('')}`).join('');
     const tableOfContents = guide.collection === 'Application' ? `<nav class="guide-contents" aria-label="On this page"><strong>On this page</strong><ul>${contents.map(item => `<li><a href="#${escape(item.id)}">${escape(item.text)}</a></li>`).join('')}</ul></nav>` : '';
     if (tableOfContents) rendered = rendered.replace('<h2 ', `${tableOfContents}<h2 `);
-    const contextNote = guide.reviewed ? `Reviewed ${escape(guide.reviewed)} · Current code snapshot. Implementation status and production acceptance are separate.` : 'Historical reference. Follow the document’s date and environment status; verify current configuration before acting.';
+    const contextNote = guide.historical
+      ? 'Historical reference. This is not the current application or a live infrastructure status. Read the current application design guide for the December redesign.'
+      : guide.reviewed
+        ? `Reviewed ${escape(guide.reviewed)} · Source/document review; runtime outcomes and production acceptance require separate evidence.`
+        : 'Dated reference. Follow the document’s date and environment status; verify current configuration before acting.';
     const apiScriptTag = guide.apiReference ? `<script src="../assets/${apiBrowserScriptName}" defer></script>` : '';
     page = document(guide.title, `<main class="reader-layout" id="main-content"><nav class="reader-sidebar" aria-label="Guides"><a href="../index.html">← All guides</a>${sidebar}</nav><article class="reader-content"><a class="reader-mobile-back" href="../index.html">← All guides</a><p class="history-note">${contextNote}</p>${rendered}<p class="source-link"><a href="../sources/${escape(guide.file)}">Read the Markdown source</a></p></article></main>${apiScriptTag}`, '../');
     await writeFile(path.join(output, 'sources', guide.file), source);
@@ -125,6 +129,10 @@ for (const guide of catalog) {
       const style = '<style>.gs-nav{max-width:1100px;margin:16px auto;padding:0 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:13px/1.5 system-ui,sans-serif}.gs-nav a{color:#583581;text-decoration:none}.gs-nav a:hover{text-decoration:underline}.gs-nav a:focus-visible{outline:3px solid #b695d6;outline-offset:4px}@media print{.gs-nav{display:none}}</style>';
       page = page.replace('</head>', `${style}</head>`).replace(/<body([^>]*)>/, `<body$1>${navigation}`);
     }
+  }
+  if (guide.historical && !guide.file.endsWith('.md')) {
+    const note = '<aside style="padding:14px 20px;background:#F1ECFA;color:#34204F;font:14px/1.6 system-ui,sans-serif" aria-label="Historical document"><strong>Historical reference.</strong> Dates, screenshots, limits and infrastructure here describe the original record. For the redesigned app, read the <a href="../reference/application-design-revamp.html" style="color:inherit;text-decoration:underline">current application design guide</a>.</aside>';
+    page = page.replace(/<body([^>]*)>/, `<body$1>${note}`);
   }
   await writeFile(path.join(output, destination(guide.file)), page);
 }

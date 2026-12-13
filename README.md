@@ -1,96 +1,118 @@
 # YourStoriesLive guides
 
-A static, searchable library of architecture, AWS deployment, media migration,
-POC documentation and UI-library integration reviews. The site runs on GitHub Pages; no application server or
-AWS deployment is required.
+The public, searchable documentation site for the application, design-system
+integration, API contracts and dated AWS experiments.
 
-## Working locally
+Published at https://pixeltrendanalytics-devs.github.io/yourstorieslive-guides/.
+This is static documentation; it does not host the member application or private packages.
+
+## Current application reference
+
+Reviewed against main-branch source on **13 December 2026**:
+
+- App `4046d496`: redesigned Home, My Life, Preserve, timeline and application shell.
+- UI library `b06d6fb`: **UI 2.6.0 / tokens 2.0.0**, consumed as private versioned archives.
+- BFF `2140d70`: compatibility APIs plus writing prompts and Answer by voice.
+
+Start with [current application design](content/application-design-revamp.md),
+[features](content/application-features.md), [architecture](content/application-architecture.md)
+and the [integration guide](content/ui-library-integration-guide.md).
+[Delivery and verification](content/delivery-and-verification.md) explains CI and evidence scope.
+The [Preserve FRD comparison](content/preserve-something-frd-comparison.md) records remaining product gaps.
+
+The November visual comparison is an **archive of the first integration**, not
+screenshots or test results for the December redesign. Source inspection does
+not certify the deployed revision, live permissions, visual approval or performance.
+
+## Build and read locally
 
 Requires Node.js 22 or newer.
 
 ```sh
 npm ci
-npm run verify
+npm run build
 npm run preview
 ```
 
-The generated website is in `dist/`. The preview runs at
-`http://127.0.0.1:4178/yourstorieslive-guides/`. All normal navigation uses
-relative URLs, including on GitHub Pages project paths.
+These commands generate/serve documentation without running tests. Output is
+`dist/`; preview is `http://127.0.0.1:4178/yourstorieslive-guides/`.
+For a normal change where checks are requested, `npm run verify` builds and
+runs the repository's validation and unit tests. **No tests were run for the
+13 December documentation refresh, as explicitly requested.**
 
-## Adding or updating a guide
+## Add or refresh a guide
 
-1. Add the HTML or Markdown document under `content/`.
-2. Add its filename, title, description, category and format to `guides.json`.
-3. Set `featured: true` for a visual guide on the landing page, or `companion:
-   true` for a written companion that should remain accessible without a
-   duplicate landing-page entry.
-   Use `collection: "Application"` for an application overview in the first
-   landing-page section; set `reviewed` to its review date. These guides get
-   section navigation and a current-code notice instead of a historical label.
-4. Run `npm run verify` and commit the source files. Push to `main` to publish.
+1. Add Markdown or HTML under `content/` and register it in `guides.json`.
+2. Set title, description, category and format. `collection: "Application"`
+   places current overview guides first; `featured: true` highlights a visual
+   guide; `companion: true` keeps a written counterpart without a duplicate card.
+3. Record the actual review date/revisions. Set `historical: true` for archived
+   evidence or infrastructure records. A recent metadata edit must not turn old
+   screenshots or measurements into current evidence.
+4. Update both Markdown and HTML companions when they describe the same topic.
+5. Build, review the generated pages and follow the requested verification scope.
+   Commit source files; `dist/` is generated, not committed.
 
-HTML guides retain their layout and presentation controls. The build adds a
-return link and converts local Markdown links to their readable HTML versions.
-Markdown documents are rendered with a sidebar and mobile navigation. Source
-Markdown is also available from each written guide.
-Generated CSS and JavaScript filenames contain content hashes so new styles
-and behavior do not depend on a visitor's cached copy of an older asset.
+HTML layouts are retained. The build adds navigation and historical scope notes.
+Markdown gets a readable layout, section navigation and source download. Local
+links are rewritten for GitHub Pages project paths. CSS/JS delivery filenames
+are content-hashed to avoid stale browser assets.
 
-## Updating the API reference
+## Refresh API contracts
 
-The API page is a read-only guide, not the parity application or a live API
-console. `content/api-reference.md` contains the explanation and workflow
-examples; `data/api-catalogue.json` contains the reviewed route snapshot.
-
-To refresh it, use the intended clean BFF checkout with its TypeScript
-dependency installed:
+`content/api-reference.md` explains workflows; `data/api-catalogue.json` is a
+source snapshot. Use a clean, committed BFF checkout with TypeScript installed:
 
 ```sh
-npm run sync:api -- ../yourstorieslive-api "26 October 2026"
-npm run verify
+npm run sync:api -- ../yourstorieslive-api "13 December 2026"
+npm run build
 ```
 
-Use the actual review date for a later update. The extractor reads controllers,
-DTOs and response models without starting NestJS, reading environment files or
-calling an API. Review the resulting diff, conditional field rules and examples,
-then update the guide's `reviewed` metadata in `guides.json`. It records the BFF
-commit so the documentation's scope remains explicit. Future route counts are
-derived from that snapshot, not a separately maintained endpoint total.
+The extractor reads controllers, DTOs and response models, including multipart
+file/form bindings. It does not start NestJS, read environment files, call PHP
+or execute requests. Review conditional inputs, examples and the recorded
+revision; update the guide's review metadata. Route totals are derived from
+the snapshot. The published build needs no BFF checkout. This is a reading
+reference, not a live request console.
 
-The published site builds from committed documentation only; it does not need
-the BFF checkout or its dependencies. API search/filtering happens locally in
-the browser. Keep examples fictional and credentials as placeholders.
+## Publish to GitHub Pages
 
-## Publishing to GitHub Pages
+Settings → Pages uses **GitHub Actions**. The active workflow is
+`.github/workflows/main-pages.yml`. Only main pushes or manual main runs build
+and publish; PRs, release/feature branches and tags do not run checks. Retired
+workflow filenames/IDs remain disabled; do not restore them.
 
-In repository Settings → Pages, choose **GitHub Actions**. The workflow builds
-and checks the site, then publishes only `dist/`. Pull requests validate the
-site without deploying. A successful main-branch deployment updates the site.
+Normal main publication builds, validates and deploys `dist/`. For an explicitly
+requested documentation-only publication without tests, include **`[skip tests]`**
+in the main commit message. This skips only the guides validation step while
+still building and deploying. It is not GitHub's `[skip ci]`; ordinary future
+pushes and manual runs retain validation. See [.github/WORKFLOW_POLICY.md](.github/WORKFLOW_POLICY.md).
 
-Only documentation sources and site-building files belong in this repository.
-Do not add credentials, environment files, signed media URLs, unapproved user data, HARs,
-database dumps or runtime/application code. A public Pages site and public
-repository are visible to anyone.
+GitHub Actions and Vercel have separate execution/usage limits. A successful
+Pages publication is not proof that the private application/library pipelines
+or a Vercel deployment have run. See the delivery guide for their boundaries.
 
-The guide copies came from `back-end/guides/` and `yourstorieslive/app-info/`. Original application
-guides remain separate; this repository is the maintained publishing copy.
-Local workstation paths and the legacy-host example are generalized in the
-copied Markdown. Links to application source outside the guide collection are
-shown as references rather than broken website links.
+## Historical visual evidence
 
-## Historical context
+`content/ui-library-verification.html` is generated from
+`data/ui-integration-verification.json` by `npm run build:ui-verification`.
+The original November screenshot assets, revisions, results and dates stay
+unchanged. Approved test-account screenshots are in `site/assets/ui-integration/`.
+Review annotations/sign-off remain local to the reviewer's browser.
 
-Several documents describe an AWS POC that was subsequently torn down. They
-are records and design references, not a live infrastructure dashboard. Follow
-each document's date and status before using operational commands or budgets.
+For new comparisons, capture matching content/viewports at explicitly selected
+revisions. Record real dates and results; never relabel existing captures. If
+validation is authorized, `npm run verify` checks generated HTML and assets.
 
-## UI-library verification and integration
+## Public-content boundary
 
-- [Integration guide](content/ui-library-integration-guide.md) explains the private packages, provider, ownership boundaries and acceptance gates.
-- [Visual review](content/ui-library-verification.html) is generated from `data/ui-integration-verification.json` by `scripts/build-ui-verification.mjs`.
-- Approved test-account screenshots live in `site/assets/ui-integration/`; they are copied to the published site. Publication was explicitly authorized for this review. Never add credentials, session data, HARs, billing details, signed URLs or private package archives.
-- Capture matching fresh states at the same viewport and wait for application data before saving. Record source commit, versions, capture dates and actual limits; do not relabel earlier captures as a new build.
-- Run `npm run build:ui-verification` after updating evidence, then `npm run verify`. The checks reject stale generated HTML and missing screenshot evidence.
-- Sign-off and notes in the review UI are local to the reviewer's browser. They are not sent to GitHub or an approval service.
-- The API catalogue still records BFF `00d2139`, matching the inspected local main on 15 November. A UI documentation refresh does not imply every API or historical AWS runbook was re-tested.
+Only approved documentation and site-building sources belong here. Never add
+credentials, environment files, private package archives, signed media URLs,
+HARs, database dumps, private billing details or unapproved personal content.
+The repo and Pages site are public. App/library source links may require access;
+that does not grant public access to their code.
+
+AWS POC and deployment records are retained with historical labels, not presented
+as live environment status or current prices. The original guide copies came
+from `back-end/guides/` and `yourstorieslive/app-info/`; this repository is the
+maintained publishing copy.

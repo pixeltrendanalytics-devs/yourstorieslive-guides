@@ -1,6 +1,6 @@
 # Application API reference
 
-Reviewed: 26 October 2026 · For product, frontend and backend readers
+Reviewed: 13 December 2026 · For product, frontend and backend readers
 
 This guide explains the APIs exposed by the NestJS BFF: what each route does, which information it needs and what it returns. The catalogue below is grouped by application feature and can be searched by name, method, field or URL path.
 
@@ -77,7 +77,7 @@ These are illustrative shapes, not captured production responses. Field-detail c
 
 The BFF maps failed PHP business responses into its error contract. A method’s documented success status is not an exhaustive list of its errors. Many delete routes in this snapshot return `200` with an acknowledgement; do not assume they all return `204`.
 
-## Three workflows to follow
+## Common workflows
 
 ### Sign in and load the member
 
@@ -110,7 +110,13 @@ Its declared result is a story reference with an `id`, inside the success envelo
 4. Send a sharing request with `POST /api/v1/media-shares` and `operation: "share"`. The receiver reads `/api/v1/media-shares/inbox` and uses the request ID plus the declared decision inputs to approve or deny it. The outbox lists requests made for other people’s media; it is not a general history of every photo offered to someone else.
 5. Before deletion, read `GET /api/v1/media-assets/deletion-impact`; confirm the affected links, then call `DELETE /api/v1/media-assets` with the declared JSON body. A missing thumbnail alone does not prove durable deletion.
 
-Provider consent/callback routes return redirects or popup HTML. They do not themselves prove the selected media has been saved into the member’s library. Transcription is also a separate request after upload. See the dated [upload limits reference](media-upload-limits.html) for the recorded caps, and confirm environment body limits before large transfers.
+Provider consent/callback routes return redirects or popup HTML. They do not themselves prove the selected media has been saved into the member’s library. Transcription is also a separate request after upload. See the current [upload limits reference](media-upload-limits.html) for the UI and BFF caps, and confirm environment body limits before large transfers.
+
+### Answer by voice and writing assistance
+
+The redesigned Preserve forms can request help without saving content. `POST /api/v1/voice-forms/transcriptions` takes **multipart/form-data**, with binary `audio` and the required `formId`/`fieldId` fields. Its audio cap is **10 MiB**, separate from the normal story/media upload cap. The member must review the result. `POST /api/v1/voice-forms/answers` interprets a field answer from JSON; it does not submit the containing form. `POST /api/v1/prompts` supplies writing prompts.
+
+These are authenticated BFF-owned provider integrations, not PHP compatibility calls. They require provider configuration and have rate limits. Unsupported/invalid audio, unavailable providers and rate limiting produce errors; a successful transcription is not a saved story. See [transcription and voice assistance](media-transcription-current-limitation.md).
 
 ## Browse the API catalogue
 
